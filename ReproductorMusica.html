@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reproductor</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #2b2b2b, #444);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #contenedor {
+            display: flex;
+            width: 80%;
+            height: 70%;
+            background-color: #1c1c1c;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        #izquierda {
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #222;
+            padding: 20px;
+        }
+
+        #cuadro_cancion {
+            width: 80%;
+            height: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        #cancion_actual {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            color: #aaa;
+        }
+
+        #barras_sonido {
+            display: flex;
+            gap: 5px;
+            align-items: flex-end;
+            margin-bottom: 10px;
+            height: 100px;
+        }
+
+        .barrita {
+            width: 8px;
+            height: 20px;
+            background-color: #4caf50;
+            border-radius: 3px;
+            transition: height 0.1s;
+        }
+
+        #controles {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .botoncito {
+            width: 70px;
+            height: 40px;
+            background-color: #444;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: white;
+            font-size: 1.2em;
+        }
+
+        .botoncito:hover {
+            background-color: #666;
+        }
+
+        .botoncito:active {
+            transform: scale(0.95);
+        }
+
+        #derecha {
+            width: 40%;
+            background-color: #1a1a1a;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #titulo_lista {
+            font-size: 1.4em;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        #lista_canciones {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .cancion {
+            background-color: #2a2a2a;
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .cancion:hover {
+            background-color: #3a3a3a;
+        }
+
+        .cancion.activa {
+            background-color: #4caf50;
+            color: #000;
+            font-weight: bold;
+        }
+
+        #lista_canciones::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #lista_canciones::-webkit-scrollbar-thumb {
+            background-color: #555;
+            border-radius: 5px;
+        }
+
+        #info-error {
+            color: #ff6b6b;
+            font-size: 0.85em;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="contenedor">
+        <div id="izquierda">
+            <div id="cuadro_cancion">
+                <div id="barras_sonido"></div>
+            </div>
+
+            <div id="cancion_actual">Cargando...</div>
+
+            <div id="controles">
+                <button class="botoncito" id="atras">⏮</button>
+                <button class="botoncito" id="play">▶</button>
+                <button class="botoncito" id="adelante">⏭</button>
+            </div>
+            <div id="info-error"></div>
+        </div>
+
+        <div id="derecha">
+            <div id="titulo_lista">Lista de canciones</div>
+            <div id="lista_canciones"></div>
+        </div>
+    </div>
+
+    <audio id="audio" crossorigin="anonymous"></audio>
+
+    <script>
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("play");
+const atrasBtn = document.getElementById("atras");
+const adelanteBtn = document.getElementById("adelante");
+const barrasContenedor = document.getElementById("barras_sonido");
+const listaContenedor = document.getElementById("lista_canciones");
+const cancionActual = document.getElementById("cancion_actual");
+const infoError = document.getElementById("info-error");
+
+let indice = 0;
+let contexto, fuente, analyser, dataArray;
+let animando = false;
+
+const lista = [
+    {titulo: "The Reason - Hoobastank", src: "reason.mp3"},
+    {titulo: "Tren de Trapo - Inaba Kumo", src: "tren.mp3"}
+];
+
+function cargarCancion() {
+    audio.src = lista[indice].src;
+    cancionActual.textContent = lista[indice].titulo;
+    actualizarListaUI();
+}
+
+function crearBarras() {
+    const NBR_OF_BARS = 40;
+    barrasContenedor.innerHTML = "";
+    for (let i = 0; i < NBR_OF_BARS; i++) {
+        const bar = document.createElement("div");
+        bar.classList.add("barrita");
+        barrasContenedor.appendChild(bar);
+    }
+}
+
+function crearLista() {
+    listaContenedor.innerHTML = "";
+    lista.forEach((cancion, i) => {
+        const div = document.createElement("div");
+        div.classList.add("cancion");
+        if (i === indice) div.classList.add("activa");
+        div.textContent = cancion.titulo;
+        div.addEventListener("click", () => {
+            indice = i;
+            cargarCancion();
+            iniciarAnalizador().then(() => audio.play().catch(e => mostrarError(e)));
+            playBtn.textContent = "⏸";
+        });
+        listaContenedor.appendChild(div);
+    });
+}
+
+function actualizarListaUI() {
+    document.querySelectorAll(".cancion").forEach((el, i) => {
+        el.classList.toggle("activa", i === indice);
+    });
+}
+
+function mostrarError(error) {
+    console.error("Error de audio:", error);
+    infoError.textContent = `Error: ${error.message}`;
+}
+
+async function iniciarAnalizador() {
+    try {
+        if (!contexto) {
+            contexto = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (contexto.state === "suspended") {
+            await contexto.resume();
+        }
+
+        if (fuente) {
+            try {
+                fuente.disconnect();
+            } catch {}
+        }
+
+        fuente = contexto.createMediaElementSource(audio);
+        analyser = contexto.createAnalyser();
+        fuente.connect(analyser);
+        analyser.connect(contexto.destination);
+        analyser.fftSize = 128;
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        if (!animando) {
+            animando = true;
+            animarBarras();
+        }
+    } catch (e) {
+        mostrarError(e);
+    }
+}
+
+function animarBarras() {
+    if (!animando || !analyser) return;
+    requestAnimationFrame(animarBarras);
+    analyser.getByteFrequencyData(dataArray);
+    const barritas = document.querySelectorAll(".barrita");
+
+    barritas.forEach((bar, i) => {
+        const valor = dataArray[i * 2] / 2;
+        bar.style.height = Math.max(10, valor) + "px";
+        bar.style.backgroundColor = `hsl(${valor + 120}, 80%, 50%)`;
+    });
+}
+
+playBtn.addEventListener("click", async () => {
+    try {
+        await iniciarAnalizador();
+
+        if (audio.paused) {
+            await audio.play();
+            playBtn.textContent = "⏸";
+            infoError.textContent = "";
+        } else {
+            audio.pause();
+            playBtn.textContent = "▶";
+        }
+    } catch (e) {
+        mostrarError(e);
+    }
+});
+
+atrasBtn.addEventListener("click", async () => {
+    indice = (indice - 1 + lista.length) % lista.length;
+    cargarCancion();
+    try {
+        await iniciarAnalizador();
+        await audio.play();
+        playBtn.textContent = "⏸";
+        infoError.textContent = "";
+    } catch (e) {
+        mostrarError(e);
+    }
+});
+
+adelanteBtn.addEventListener("click", async () => {
+    indice = (indice + 1) % lista.length;
+    cargarCancion();
+    try {
+        await iniciarAnalizador();
+        await audio.play();
+        playBtn.textContent = "⏸";
+        infoError.textContent = "";
+    } catch (e) {
+        mostrarError(e);
+    }
+});
+
+audio.addEventListener("error", (e) => {
+    mostrarError(new Error("No se pudo cargar el archivo de audio"));
+});
+
+crearBarras();
+crearLista();
+cargarCancion();
+    </script>
+</body>
+</html>

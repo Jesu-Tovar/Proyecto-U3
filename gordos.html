@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Clasificador de Peso</title>
+  <style>
+    body {
+      font-family: "Trebuchet MS", sans-serif;
+      background: #fceaff;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .formulario {
+      width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px;
+      border: 2px solid #00f6ff;
+      background-color: rgba(69, 243, 255, 0.7);
+      border-radius: 10px;
+    }
+
+    #resultado img {
+      max-width: 300px;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .imagen-giratoria {
+      animation: girar-360 3.5s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes girar-360 {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="formulario">
+    <label>
+      Ingrese su peso en kilos:
+      <input id="peso" type="number" placeholder="Ejemplo: 70">
+    </label>
+    <label>
+      Ingrese su altura en metros:
+      <input id="altura" type="number" step="0.01" placeholder="Ejemplo: 1.75">
+    </label>
+    <button onclick="mostrarResultado()">Ver resultado</button>
+  </div>
+
+  <div id="resultado">
+    <img id="feliz" src="feliz.jpg" alt="Feliz">
+    <img id="dos" src="dos.jpg" alt="Dos">
+    <img id="tres" class="imagen-giratoria" src="tres.png" alt="Tres">
+    <audio id="miAudio" src="cancion.mp3"></audio>
+  </div>
+
+  <script>
+    function mostrarResultado() {
+      const peso = parseFloat(document.getElementById("peso").value);
+      const feliz = document.getElementById("feliz");
+      const dos = document.getElementById("dos");
+      const tres = document.getElementById("tres");
+      const audio = document.getElementById("miAudio");
+
+      feliz.style.display = "none";
+      dos.style.display = "none";
+      tres.style.display = "none";
+      audio.pause();
+      audio.currentTime = 0;
+
+      if (peso > 0 && peso <= 60) {
+        feliz.style.display = "block";
+      } else if (peso > 60 && peso <= 100) {
+        dos.style.display = "block";
+      } else if (peso > 100) {
+        tres.style.display = "block";
+        audio.play();           
+      } else {
+        alert("Por favor ingrese un peso válido mayor a 0");
+      }
+    }
+  </script>
+
+  <div class="tenor-gif-embed" data-postid="24983441" data-share-method="host" data-aspect-ratio="1.33333" data-width="100%">
+    <a href="https://tenor.com/view/needy-streamer-overload-dance-dancing-dancing-girl-kangel-gif-24983441">
+    </a> from 
+    <a href="https://tenor.com/search/needy+streamer+overload-gifs">Needy Streamer Overload GIFs</a>
+  </div> 
+  <script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+
+</body>
+</html>

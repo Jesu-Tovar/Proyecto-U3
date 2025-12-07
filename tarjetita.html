@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarjeta de Perfil</title>
+<style>
+  body {
+    background: linear-gradient(135deg, #1a0029, #004466);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+  }
+
+  .cuadrito {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    width: 300px;
+    color: white;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+  }
+
+  .arriba img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 2px solid white;
+  }
+
+  .medio h2 {
+    margin: 10px 0 5px 0;
+  }
+
+  .medio p {
+    margin: 0;
+    font-size: 14px;
+    color: #d1d1d1;
+  }
+
+  .abajo {
+    margin-top: 10px;
+    display: none;
+    font-size: 13px;
+    color: #e0e0e0;
+  }
+
+  .boton {
+    margin-top: 10px;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 8px;
+    background-color: #00bfff;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .boton:hover {
+    background-color: #0088cc;
+  }
+</style>
+</head>
+<body>
+
+<div class="cuadrito">
+  <div class="arriba">
+    <img src="monita.jpg" alt="Foto de perfil">
+  </div>
+  <div class="medio">
+    <h2>Jesus Tovar</h2>
+    <p>Actor porno</p>
+  </div>
+  <button class="boton" onclick="mostrarTexto()">Ver más</button>
+  <div class="abajo" id="descripcion">
+   Jesus Tovar es el fundador de los mejores videos de Mia Khalifa, entre otras actrizes.
+  </div>
+</div>
+
+<script>
+  function mostrarTexto() {
+    const desc = document.getElementById('descripcion');
+    const btn = document.querySelector('.boton');
+    if (desc.style.display === 'none' || desc.style.display === '') {
+      desc.style.display = 'block';
+      btn.textContent = 'Ver menos';
+    } else {
+      desc.style.display = 'none';
+      btn.textContent = 'Ver más';
+    }
+  }
+</script>
+
+</body>
+</html>

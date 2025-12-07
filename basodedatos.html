@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .authcontainer {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .authtitle {
+            font-size: 28px;
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .authform {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .forminput {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .forminput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .authbutton {
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .authbutton:hover {
+            background: #5568d3;
+        }
+
+        .authswitch {
+            text-align: center;
+            margin-top: 20px;
+            color: #4a5568;
+        }
+
+        .authlink {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .chatcontainer {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            background: white;
+        }
+
+        .chatcontainer.active {
+            display: flex;
+        }
+
+        .sidebar {
+            width: 320px;
+            background: #2d3748;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #4a5568;
+        }
+
+        .sidebarheader {
+            padding: 20px;
+            background: #1a202c;
+            border-bottom: 1px solid #4a5568;
+        }
+
+        .userinfo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+        }
+
+        .username {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .logoutbutton {
+            padding: 8px 16px;
+            background: #f56565;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .logoutbutton:hover {
+            background: #e53e3e;
+        }
+
+        .sidebartabs {
+            display: flex;
+            background: #1a202c;
+            border-bottom: 1px solid #4a5568;
+        }
+
+        .sidebartab {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            color: #a0aec0;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .sidebartab.active {
+            background: #2d3748;
+            color: white;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .sidebarcontent {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chatlist {
+            display: none;
+        }
+
+        .chatlist.active {
+            display: block;
+        }
+
+        .chatitem {
+            padding: 15px 20px;
+            border-bottom: 1px solid #4a5568;
+            cursor: pointer;
+            transition: background 0.3s;
+            color: white;
+        }
+
+        .chatitem:hover {
+            background: #4a5568;
+        }
+
+        .chatitem.active {
+            background: #667eea;
+        }
+
+        .chatitemname {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .chatitemlast {
+            font-size: 12px;
+            color: #a0aec0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .addbutton {
+            margin: 15px 20px;
+            padding: 10px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .addbutton:hover {
+            background: #38a169;
+        }
+
+        .chatmain {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chatheader {
+            padding: 20px;
+            background: #f7fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chattitle {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .chatmembers {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        .chatmessages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #edf2f7;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messageheader {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .messagesender {
+            font-weight: bold;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
+        .messagetime {
+            font-size: 11px;
+            color: #a0aec0;
+        }
+
+        .messagecontent {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            max-width: 70%;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            word-wrap: break-word;
+        }
+
+        .message.own .messagecontent {
+            background: #667eea;
+            color: white;
+            align-self: flex-end;
+        }
+
+        .message.own {
+            align-items: flex-end;
+        }
+
+        .message.own .messageheader {
+            flex-direction: row-reverse;
+        }
+
+        .chatinput {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .messageinput {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .messageinput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .sendbutton {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .sendbutton:hover {
+            background: #5568d3;
+        }
+
+        .emptychat {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            color: #a0aec0;
+            font-size: 18px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modalcontent {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modaltitle {
+            font-size: 24px;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .modalform {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .modalbuttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .cancelbutton {
+            padding: 10px 20px;
+            background: #cbd5e0;
+            color: #2d3748;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .cancelbutton:hover {
+            background: #a0aec0;
+        }
+
+        .userlistitem {
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f7fafc;
+        }
+
+        .selectbutton {
+            padding: 5px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .selectbutton:hover {
+            background: #5568d3;
+        }
+
+        .groupmemberlist {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            padding: 10px;
+            background: #f7fafc;
+        }
+
+        .groupmemberitem {
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .removebutton {
+            padding: 3px 10px;
+            background: #f56565;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .removebutton:hover {
+            background: #e53e3e;
+        }
+
+        .globalbadge {
+            background: #48bb78;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-left: 5px;
+        }
+
+        .groupbadge {
+            background: #ed8936;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-left: 5px;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .errormessage {
+            color: #f56565;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="authcontainer" id="logincontainer">
+        <h1 class="authtitle">Login</h1>
+        <form class="authform" onsubmit="handlelogin(event)">
+            <input type="text" class="forminput" id="loginusername" placeholder="Username" required>
+            <input type="password" class="forminput" id="loginpassword" placeholder="Password" required>
+            <button type="submit" class="authbutton">Login</button>
+        </form>
+        <div class="errormessage" id="loginerror"></div>
+        <p class="authswitch">
+            Don't have an account? <span class="authlink" onclick="showregister()">Register</span>
+        </p>
+    </div>
+
+    <div class="authcontainer" id="registercontainer" style="display: none;">
+        <h1 class="authtitle">Register</h1>
+        <form class="authform" onsubmit="handleregister(event)">
+            <input type="text" class="forminput" id="registerusername" placeholder="Username" required>
+            <input type="email" class="forminput" id="registeremail" placeholder="Email" required>
+            <input type="password" class="forminput" id="registerpassword" placeholder="Password" required>
+            <button type="submit" class="authbutton">Register</button>
+        </form>
+        <div class="errormessage" id="registererror"></div>
+        <p class="authswitch">
+            Already have an account? <span class="authlink" onclick="showlogin()">Login</span>
+        </p>
+    </div>
+
+    <div class="chatcontainer" id="chatcontainer">
+        <div class="sidebar">
+            <div class="sidebarheader">
+                <div class="userinfo">
+                    <span class="username" id="currentusername"></span>
+                    <button class="logoutbutton" onclick="handlelogout()">Logout</button>
+                </div>
+            </div>
+            
+            <div class="sidebartabs">
+                <button class="sidebartab active" onclick="switchtab('direct')">Direct</button>
+                <button class="sidebartab" onclick="switchtab('groups')">Groups</button>
+                <button class="sidebartab" onclick="switchtab('global')">Global</button>
+            </div>
+
+            <div class="sidebarcontent">
+                <div class="chatlist active" id="directlist">
+                    <button class="addbutton" onclick="openmodaladdchat()">New Chat</button>
+                    <div id="directchats"></div>
+                </div>
+
+                <div class="chatlist" id="groupslist">
+                    <button class="addbutton" onclick="openmodaladdgroup()">Create Group</button>
+                    <div id="groupchats"></div>
+                </div>
+
+                <div class="chatlist" id="globallist">
+                    <div class="chatitem active" onclick="openglobalchat()">
+                        <div class="chatitemname">Global Chat<span class="globalbadge">Public</span></div>
+                        <div class="chatitemlast">Everyone can participate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chatmain">
+            <div class="chatheader" id="chatheader" style="display: none;">
+                <div>
+                    <div class="chattitle" id="chattitle"></div>
+                    <div class="chatmembers" id="chatmembers"></div>
+                </div>
+            </div>
+
+            <div class="chatmessages" id="chatmessages">
+                <div class="emptychat">Select a chat to start messaging</div>
+            </div>
+
+            <div class="chatinput" id="chatinput" style="display: none;">
+                <input type="text" class="messageinput" id="messageinput" placeholder="Type a message...">
+                <button class="sendbutton" onclick="sendmessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modaladdchat">
+        <div class="modalcontent">
+            <h2 class="modaltitle">New Direct Chat</h2>
+            <div class="modalform">
+                <div id="userlist"></div>
+                <div class="modalbuttons">
+                    <button class="cancelbutton" onclick="closemodaladdchat()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modaladdgroup">
+        <div class="modalcontent">
+            <h2 class="modaltitle">Create Group</h2>
+            <form class="modalform" onsubmit="creategroupsubmit(event)">
+                <input type="text" class="forminput" id="groupname" placeholder="Group name" required>
+                <div>
+                    <label style="display: block; margin-bottom: 10px; font-weight: bold;">Select Members:</label>
+                    <div id="groupuserlist"></div>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 10px; font-weight: bold;">Selected Members:</label>
+                    <div class="groupmemberlist" id="selectedmembers"></div>
+                </div>
+                <div class="modalbuttons">
+                    <button type="submit" class="authbutton">Create</button>
+                    <button type="button" class="cancelbutton" onclick="closemodaladdgroup()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentuser = null;
+        let currentchat = null;
+        let activetab = 'direct';
+        let selectedgroupmembers = [];
+        let messageinterval = null;
+
+        function generateid() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        async function initdatabase() {
+            try {
+                const users = await window.storage.get('users', true);
+                if (!users) {
+                    await window.storage.set('users', JSON.stringify([]), true);
+                }
+
+                const chats = await window.storage.get('chats', true);
+                if (!chats) {
+                    await window.storage.set('chats', JSON.stringify([]), true);
+                }
+
+                const groups = await window.storage.get('groups', true);
+                if (!groups) {
+                    await window.storage.set('groups', JSON.stringify([]), true);
+                }
+
+                const globalmessages = await window.storage.get('globalmessages', true);
+                if (!globalmessages) {
+                    await window.storage.set('globalmessages', JSON.stringify([]), true);
+                }
+            } catch (error) {
+                console.error('Database init error:', error);
+            }
+        }
+
+        async function handlelogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginusername').value.trim();
+            const password = document.getElementById('loginpassword').value;
+            const errorelem = document.getElementById('loginerror');
+
+            if (!username || !password) {
+                errorelem.textContent = 'Please fill in all fields';
+                return;
+            }
+
+            try {
+                const usersdata = await window.storage.get('users', true);
+                const users = usersdata ? JSON.parse(usersdata.value) : [];
+                
+                const user = users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    currentuser = user;
+                    errorelem.textContent = '';
+                    showchathome();
+                } else {
+                    errorelem.textContent = 'Invalid username or password';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                errorelem.textContent = 'Error during login';
+            }
+        }
+
+        async function handleregister(event) {
+            event.preventDefault();
+            const username = document.getElementById('registerusername').value.trim();
+            const email = document.getElementById('registeremail').value.trim();
+            const password = document.getElementById('registerpassword').value;
+            const errorelem = document.getElementById('registererror');
+
+            if (!username || !email || !password) {
+                errorelem.textContent = 'Please fill in all fields';
+                return;
+            }
+
+            try {
+                const usersdata = await window.storage.get('users', true);
+                const users = usersdata ? JSON.parse(usersdata.value) : [];
+                
+                if (users.find(u => u.username === username)) {
+                    errorelem.textContent = 'Username already exists';
+                    return;
+                }
+
+                const newuser = {
+                    id: generateid(),
+                    username: username,
+                    email: email,
+                    password: password,
+                    createdat: new Date().toISOString()
+                };
+
+                users.push(newuser);
+                await window.storage.set('users', JSON.stringify(users), true);
+                
+                errorelem.textContent = '';
+                alert('Registration successful! Please login.');
+                showlogin();
+                
+                document.getElementById('registerusername').value = '';
+                document.getElementById('registeremail').value = '';
+                document.getElementById('registerpassword').value = '';
+            } catch (error) {
+                console.error('Registration error:', error);
+                errorelem.textContent = 'Error during registration';
+            }
+        }
+
+        function handlelogout() {
+            currentuser = null;
+            currentchat = null;
+            if (messageinterval) {
+                clearInterval(messageinterval);
+                messageinterval = null;
+            }
+            document.getElementById('logincontainer').style.display = 'block';
+            document.getElementById('registercontainer').style.display = 'none';
+            document.getElementById('chatcontainer').classList.remove('active');
+            document.getElementById('loginusername').value = '';
+            document.getElementById('loginpassword').value = '';
+            document.getElementById('loginerror').textContent = '';
+        }
+
+        function showlogin() {
+            document.getElementById('logincontainer').style.display = 'block';
+            document.getElementById('registercontainer').style.display = 'none';
+        }
+
+        function showregister() {
+            document.getElementById('logincontainer').style.display = 'none';
+            document.getElementById('registercontainer').style.display = 'block';
+        }
+
+        function showchathome() {
+            document.getElementById('logincontainer').style.display = 'none';
+            document.getElementById('registercontainer').style.display = 'none';
+            document.getElementById('chatcontainer').classList.add('active');
+            document.getElementById('currentusername').textContent = currentuser.username;
+            loadchats();
+            
+            if (!messageinterval) {
+                messageinterval = setInterval(() => {
+                    if (currentchat) {
+                        refreshcurrentchat();
+                    }
+                }, 2000);
+            }
+        }
+
+        function switchtab(tab) {
+            activetab = tab;
+            document.querySelectorAll('.sidebartab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.chatlist').forEach(l => l.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + 'list').classList.add('active');
+
+            if (tab === 'global') {
+                openglobalchat();
+            } else {
+                document.querySelectorAll('.chatitem').forEach(item => {
+                    item.classList.remove('active');
+                });
+            }
+        }
+
+        async function loadchats() {
+            try {
+                const chatsdata = await window.storage.get('chats', true);
+                const chats = chatsdata ? JSON.parse(chatsdata.value) : [];
+                
+                const userchats = chats.filter(chat => 
+                    chat.participants.includes(currentuser.id)
+                );
+
+                const usersdata = await window.storage.get('users', true);
+                const users = usersdata ? JSON.parse(usersdata.value) : [];
+
+                const directchatshtml = document.getElementById('directchats');
+                directchatshtml.innerHTML = userchats.map(chat => {
+                    const otheruserid = chat.participants.find(p => p !== currentuser.id);
+                    const otheruser = users.find(u => u.id === otheruserid);
+                    const lastmessage = chat.messages.length > 0 ? chat.messages[chat.messages.length - 1] : null;
+                    
+                    return `
+                        <div class="chatitem" onclick="openchat('${chat.id}')">
+                            <div class="chatitemname">${otheruser ? otheruser.username : 'Unknown User'}</div>
+                            <div class="chatitemlast">${lastmessage ? lastmessage.content : 'No messages yet'}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                const groupsdata = await window.storage.get('groups', true);
+                const groups = groupsdata ? JSON.parse(groupsdata.value) : [];
+                
+                const usergroups = groups.filter(group => 
+                    group.members.includes(currentuser.id)
+                );
+
+                const groupchatshtml = document.getElementById('groupchats');
+                groupchatshtml.innerHTML = usergroups.map(group => {
+                    const lastmessage = group.messages.length > 0 ? group.messages[group.messages.length - 1] : null;
+                    
+                    return `
+                        <div class="chatitem" onclick="opengroup('${group.id}')">
+                            <div class="chatitemname">${group.name}<span class="groupbadge">Group</span></div>
+                            <div class="chatitemlast">${lastmessage ? lastmessage.content : 'No messages yet'}</div>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (error) {
+                console.error('Error loading chats:', error);
+            }
+        }
+
+        async function openchat(chatid) {
+            try {
+                const chatsdata = await window.storage.get('chats', true);
+                const chats = chatsdata ? JSON.parse(chatsdata.value) : [];
+                
+                const chat = chats.find(c => c.id === chatid);
+                if (!chat) return;
+
+                currentchat = { type: 'direct', id: chatid };
+
+                const usersdata = await window.storage.get('users', true);
+                const users = usersdata ? JSON.parse(usersdata.value) : [];
+                
+                const otheruserid = chat.participants.find(p => p !== currentuser.id);
+                const otheruser = users.find(u => u.id === otheruserid);
+                
+                document.getElementById('chatheader').style.display = 'flex';
+                document.getElementById('chatinput').style.display = 'flex';
+                document.getElementById('chattitle').textContent = otheruser ? otheruser.username : 'Direct Chat';
+                document.getElementById('chatmembers').textContent = '';
+
+                rendermessages(chat.messages);
+                
+                document.querySelectorAll('#directchats .chatitem').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event.target.closest('.chatitem').classList.add('active');
+            } catch (error) {
+                console.error('Error opening chat:', error);
+            }
+        }
+
+        async function opengroup(groupid) {
+            try {
+                const groupsdata = await window.storage.get('groups', true);
+                const groups = groupsdata ? JSON.parse(groupsdata.value) : [];
+                
+                const group = groups.find(g => g.id === groupid);
+                if (!group) return;
+
+                currentchat = { type: 'group', id: groupid };
+
+                const usersdata = await window.storage.get('users', true);
+                const users = usersdata ? JSON.parse(usersdata.value) : [];
+                
+                const membernames = group.members.map(memberid => {
+                    const user = users.find(u => u.id === memberid);
+                    return user ? user.username : 'Unknown';
+                }).join(', ');
+                
+                document.getElementById('chatheader').style.display = 'flex';
+                document.getElementById('chatinput').style.display = 'flex';
+                document.getElementById('chattitle').innerHTML = group.name + '<span class="groupbadge">Group</span>';
+                document.getElementById('chatmembers').textContent = 'Members: ' + membernames;
+
+                rendermessages(group.messages);
+                
+                document.querySelectorAll('#groupchats .chatitem').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event.target.closest('.chatitem').classList.add('active');
+            } catch (error) {
+                console.error('Error opening group:', error);
+            }
+        }
+
+        async function openglobalchat() {
+            try {
+                currentchat = { type: 'global', id: 'global' };
+                
+                document.getElementById('chatheader').style.display = 'flex';
+                document.getElementById('chatinput').style.display = 'flex';
+                document.getElementById('chattitle').innerHTML = 'Global Chat<span class="globalbadge">Public</span>';
+                document.getElementById('chatmembers').textContent = 'Everyone can see this chat';
+
+                const globalmessagesdata = await window.storage.get('globalmessages', true);
+                const messages = globalmessagesdata ? JSON.parse(globalmessagesdata.value) : [];
+
+                rendermessages(messages);
+                
+                document.querySelectorAll('.chatitem').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelector('#globallist .chatitem').classList.add('active');
+            } catch (error) {
+                console.error('Error opening global chat:', error);
+            }
+        }
+
+        async function refreshcurrentchat() {
+            if (!currentchat) return;
+
+            try {
+                let messages = [];
+
+                if (currentchat.type === 'direct') {
+                    const chatsdata = await window.storage.get('chats', true);
+                    const chats = chatsdata ? JSON.parse(chatsdata.value) : [];
+                    const chat = chats.find(c => c.id === currentchat.id);
+                    if (chat) messages = chat.messages;
+                } else if (currentchat.type === 'group') {
+                    const groupsdata = await window.storage.get('groups', true);
+                    const groups = groupsdata ? JSON.parse(groupsdata.value) : [];
+                    const group = groups.find(g => g.id === currentchat.id);
+                    if (group) messages = group.messages;
+                }
+                </script>
+</body>
+</html>

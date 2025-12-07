@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Juego 2 Jugadores</title>
+    <style>
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background-color: #f0f0f0; 
+            font-family: Arial, sans-serif;
+        }
+
+        canvas { 
+            border: 2px solid #333; 
+            background-color: #ffffff; 
+            margin-top: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 0 8px;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.3s, transform 0.1s;
+            font-weight: bold;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        #startButton {
+            background-color: #28a745;
+            color: white;
+        }
+
+        #startButton:hover {
+            background-color: #218838;
+        }
+
+        #resetButton {
+            background-color: #007bff;
+            color: white;
+        }
+
+        #resetButton:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="controls">
+    <button id="startButton">Iniciar Juego</button>
+    <button id="resetButton">Reiniciar Juego</button>
+</div>
+
+<canvas id="gameCanvas" width="600" height="400"></canvas>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const startButton = document.getElementById('startButton');
+    const resetButton = document.getElementById('resetButton');
+
+    let gameRunning = false; 
+    let gameOver = false; 
+    let animationFrameId; 
+    let score = 0;
+
+    const player1 = {
+        x: canvas.width / 3,
+        y: canvas.height - 30,
+        radius: 10,
+        color: '#007bff',
+        speed: 20,
+        alive: true
+    };
+
+    const player2 = {
+        x: (canvas.width / 3) * 2,
+        y: canvas.height - 30,
+        radius: 10,
+        color: '#ff3333',
+        speed: 20,
+        alive: true
+    };
+
+    function drawPlayer(p) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.closePath();
+    }
+
+    class Block {
+        constructor(x, y, width, height, dy, color) {
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.height = height;
+            this.dy = dy;
+            this.color = color;
+        }
+
+        draw() {
+            ctx.fillStyle = this.color;
+            ctx.fillRect(this.x, this.y, this.width, this.height);
+        }
+
+        update() {
+            this.y += this.dy;
+            if (this.y > canvas.height) {
+                this.y = -this.height;
+                this.x = Math.random() * (canvas.width - this.width);
+                this.dy = 1.5 + Math.random() * 2;
+                score += 1;
+            }
+        }
+
+        collides(player) {
+            const colX = player.x + player.radius > this.x && player.x - player.radius < this.x + this.width;
+            const colY = player.y + player.radius > this.y && player.y - player.radius < this.y + this.height;
+            return colX && colY;
+        }
+    }
+
+    const blocks = [];
+    const blockCount = 10;
+
+    function initializeBlocks() {
+        blocks.length = 0;
+        for (let i = 0; i < blockCount; i++) {
+            const width = Math.random() * 75 + 25;
+            const height = 20;
+            const x = Math.random() * (canvas.width - width);
+            const y = -height - (i * 80); 
+            const dy = 1.5 + Math.random() * 2;
+            const color = `hsl(${i * 36 + 180}, 70%, 50%)`;
+            blocks.push(new Block(x, y, width, height, dy, color));
+        }
+    }
+
+    function gameLoop() {
+        if (!gameRunning) return;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (const block of blocks) {
+            block.update();
+            block.draw();
+
+            if (block.collides(player1) && player1.alive) {
+                player1.alive = false;
+                player1.color = "#666";
+            }
+            if (block.collides(player2) && player2.alive) {
+                player2.alive = false;
+                player2.color = "#666";
+            }
+        }
+
+        drawPlayer(player1);
+        drawPlayer(player2);
+
+        if (!player1.alive && !player2.alive) {
+            gameRunning = false;
+            cancelAnimationFrame(animationFrameId);
+            startButton.disabled = true;
+            alert('Vayanse del cyber, ambos jugadores murieron | Puntuación total: ' + score);
+            return;
+        }
+
+        animationFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (!gameRunning || gameOver) return;
+        if (!player1.alive) return;
+
+        if (e.key === 'ArrowLeft') player1.x -= player1.speed;
+        if (e.key === 'ArrowRight') player1.x += player1.speed;
+
+        player1.x = Math.max(player1.radius, Math.min(canvas.width - player1.radius, player1.x));
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (!gameRunning || gameOver) return;
+        if (!player2.alive) return;
+
+        if (e.key === 'a' || e.key === 'A') player2.x -= player2.speed;
+        if (e.key === 'd' || e.key === 'D') player2.x += player2.speed;
+
+        player2.x = Math.max(player2.radius, Math.min(canvas.width - player2.radius, player2.x));
+    });
+
+    startButton.addEventListener('click', () => {
+        if (!gameRunning && !gameOver) {
+            initializeBlocks();
+            gameRunning = true;
+            startButton.disabled = true;
+            gameLoop();
+        }
+    });
+
+    resetButton.addEventListener('click', () => {
+        location.reload();
+    });
+
+    function drawInitialScreen() {
+        initializeBlocks();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawPlayer(player1);
+        drawPlayer(player2);
+
+        ctx.fillStyle = '#333';
+        ctx.font = '24px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Pulsa "Iniciar Juego" para empezar', canvas.width / 2, canvas.height / 2);
+        ctx.font = '16px Arial';
+        ctx.fillText('Jugador 1: Flechas  ← → | Jugador 2: A / D', canvas.width / 2, canvas.height / 2 + 30);
+    }
+
+    drawInitialScreen();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Visualizador de archivos (PDF / Word / Excel) — Un solo archivo</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#06b6d4}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    body{background:linear-gradient(180deg,#071023 0%, #071827 100%);color:#e6eef6;display:flex;align-items:center;justify-content:center;padding:24px}
+    .wrap{width:100%;max-width:1100px;background:rgba(255,255,255,0.02);border-radius:12px;box-shadow:0 6px 30px rgba(2,6,23,0.6);overflow:hidden}
+    header{display:flex;gap:16px;align-items:center;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,0.03)}
+    h1{font-size:18px;margin:0}
+    .controls{display:flex;gap:10px;align-items:center;margin-left:auto}
+    input[type=file]{display:none}
+    .btn{background:linear-gradient(90deg,var(--accent),#60a5fa);padding:8px 12px;border-radius:8px;color:#021025;font-weight:600;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.05);color:var(--muted);font-weight:500}
+
+    main{display:flex;gap:16px}
+    .left{width:360px;padding:18px;border-right:1px solid rgba(255,255,255,0.02)}
+    .drop{height:220px;border-radius:10px;border:2px dashed rgba(255,255,255,0.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:linear-gradient(180deg,transparent,rgba(255,255,255,0.01))}
+    .muted{color:var(--muted);font-size:13px}
+    .fileinfo{margin-top:12px;font-size:13px}
+    .preview-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+    .item{background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;font-size:13px;display:flex;align-items:center;justify-content:space-between}
+
+    .right{flex:1;padding:18px;min-height:420px}
+    .viewer{height:calc(100% - 36px);background:#071427;border-radius:8px;padding:12px;overflow:auto}
+    iframe, .docx, .sheet{width:100%;height:100%;border:0;background:white;color:black}
+
+    footer{padding:10px 18px;border-top:1px solid rgba(255,255,255,0.02);font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:space-between}
+
+    .warning{color:#ffd166;background:rgba(255,209,102,0.06);padding:8px;border-radius:8px;font-size:13px}
+
+    @media (max-width:900px){main{flex-direction:column}.left{width:100%;border-right:none;border-bottom:1px solid rgba(255,255,255,0.02)}.right{min-height:360px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Visualizador de archivos (PDF · Word · Excel)</h1>
+        <div class="muted">Un solo archivo HTML. Arrastra o carga archivos para verlos.</div>
+      </div>
+
+      <div class="controls">
+        <label class="btn" for="fileInput">Cargar archivo</label>
+        <input id="fileInput" type="file" accept=".pdf,.docx,.doc,.xlsx,.xls,.csv" />
+        <button id="clearBtn" class="btn ghost">Limpiar</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="left">
+        <div id="drop" class="drop">
+          <div style="font-size:28px">📁</div>
+          <div class="muted">Suelta aquí un archivo PDF, DOCX, XLSX o CSV</div>
+          <div class="muted" style="font-size:12px">Soporta: .pdf, .docx, .xlsx, .csv. Formatos .doc/.xls antiguos: se ofrecen para descargar.</div>
+        </div>
+
+        <div class="fileinfo" id="fileInfo">Ningún archivo cargado</div>
+
+        <div class="preview-list" id="previewList"></div>
+
+        <div style="margin-top:12px" class="warning">Nota: La vista de <strong>Word (.docx)</strong> se convierte a HTML con <code>mammoth.js</code>. Las hojas <strong>Excel (.xlsx)</strong> se renderizan con <code>SheetJS</code>. Si el navegador no soporta la vista integrada, se ofrecerá descargar el archivo.</div>
+      </section>
+
+      <section class="right">
+        <div class="viewer" id="viewer">
+          <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted)">Arrastra un archivo a la izquierda o usa "Cargar archivo".</div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="muted">2025 UPV Jasso es un pendejo.</div>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const drop = document.getElementById('drop');
+    const viewer = document.getElementById('viewer');
+    const fileInfo = document.getElementById('fileInfo');
+    const previewList = document.getElementById('previewList');
+    const clearBtn = document.getElementById('clearBtn');
+
+    function resetViewer(){
+      viewer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted)">Arrastra un archivo a la izquierda o usa "Cargar archivo".</div>';
+      fileInfo.textContent = 'Ningún archivo cargado';
+      previewList.innerHTML = '';
+    }
+
+    clearBtn.addEventListener('click', resetViewer);
+
+    function showFileList(name, size){
+      previewList.innerHTML = `<div class="item"><div>${name}</div><div class="muted">${(size/1024).toFixed(1)} KB</div></div>`;
+    }
+
+    function showError(msg){
+      viewer.innerHTML = `<div style="padding:12px;color:#ffdede;background:rgba(255,0,0,0.04);border-radius:8px">${msg}</div>`;
+    }
+
+    function handleFile(file){
+      const name = file.name || 'sin_nombre';
+      const ext = name.split('.').pop().toLowerCase();
+      showFileList(name, file.size);
+      fileInfo.textContent = `${name} • ${ext}`;
+
+      viewer.innerHTML = '';
+
+      if(ext === 'pdf'){
+        const url = URL.createObjectURL(file);
+        const iframe = document.createElement('iframe');
+        iframe.src = url;
+        iframe.style.height = '100%';
+        iframe.style.width = '100%';
+        iframe.setAttribute('sandbox','allow-scripts allow-same-origin');
+        viewer.appendChild(iframe);
+      } else if(ext === 'docx'){
+        // Convertir docx a HTML con mammoth
+        const reader = new FileReader();
+        reader.onload = function(e){
+          const arrayBuffer = e.target.result;
+          mammoth.convertToHtml({arrayBuffer: arrayBuffer})
+            .then(function(result){
+              const html = result.value; // string
+              const wrapper = document.createElement('div');
+              wrapper.className = 'docx';
+              wrapper.innerHTML = html;
+              viewer.appendChild(wrapper);
+            })
+            .catch(err => {
+              console.error(err);
+              showError('Error convirtiendo DOCX: ' + (err && err.message ? err.message : err));
+            });
+        };
+        reader.readAsArrayBuffer(file);
+      } else if(ext === 'xlsx' || ext === 'xls'){
+        // Leer excel con SheetJS y renderizar hojas a HTML
+        const reader = new FileReader();
+        reader.onload = function(e){
+          const data = new Uint8Array(e.target.result);
+          try{
+            const workbook = XLSX.read(data, {type: 'array'});
+            // crear pestañas para cada hoja
+            const tabs = document.createElement('div');
+            tabs.style.display = 'flex';
+            tabs.style.gap = '8px';
+            tabs.style.marginBottom = '8px';
+
+            const content = document.createElement('div');
+            content.className = 'sheet';
+            content.style.height = 'calc(100% - 40px)';
+            content.style.overflow = 'auto';
+
+            workbook.SheetNames.forEach((sheetName, idx)=>{
+              const btn = document.createElement('button');
+              btn.textContent = sheetName;
+              btn.className = 'btn ghost';
+              btn.style.padding = '6px 10px';
+              btn.addEventListener('click', ()=>{
+                const html = XLSX.utils.sheet_to_html(workbook.Sheets[sheetName]);
+                content.innerHTML = html;
+              });
+              tabs.appendChild(btn);
+              // auto-open first sheet
+              if(idx===0){
+                const html = XLSX.utils.sheet_to_html(workbook.Sheets[sheetName]);
+                content.innerHTML = html;
+              }
+            });
+
+            viewer.appendChild(tabs);
+            viewer.appendChild(content);
+          }catch(err){
+            console.error(err);
+            showError('Error leyendo Excel: ' + (err && err.message ? err.message : err));
+          }
+        }
+        reader.readAsArrayBuffer(file);
+      } else if(ext === 'csv' || ext === 'txt'){
+        const reader = new FileReader();
+        reader.onload = function(e){
+          const txt = e.target.result;
+          // simple parser CSV (coma separador)
+          const rows = txt.split(/\r?\n/).filter(r=>r.trim().length>0).map(r=>r.split(','));
+          let html = '<table border="1" cellpadding="4" cellspacing="0">';
+          rows.forEach(r=>{ html += '<tr>' + r.map(c=>`<td>${escapeHtml(c)}</td>`).join('') + '</tr>'; });
+          html += '</table>';
+          const cont = document.createElement('div');
+          cont.className = 'sheet';
+          cont.innerHTML = html;
+          viewer.appendChild(cont);
+        }
+        reader.readAsText(file, 'utf-8');
+      } else if(ext === 'doc' || ext === 'xls'){
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(file);
+        link.download = name;
+        link.textContent = 'Descargar archivo (formato antiguo, vista no disponible en navegador)';
+        link.style.display='inline-block';
+        link.style.padding='10px';
+        link.style.borderRadius='8px';
+        link.style.background='rgba(255,255,255,0.02)';
+        viewer.appendChild(link);
+      } else {
+        showError('Tipo de archivo no soportado. Extensiones soportadas: .pdf, .docx, .xlsx, .csv');
+      }
+    }
+
+    function escapeHtml(str){
+      return str.replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'":"'"'}[c] });
+    }
+
+    ['dragenter','dragover'].forEach(evt=>{
+      drop.addEventListener(evt,e=>{ e.preventDefault(); drop.style.borderColor='rgba(255,255,255,0.08)'; });
+    });
+    ['dragleave','drop'].forEach(evt=>{
+      drop.addEventListener(evt,e=>{ e.preventDefault(); drop.style.borderColor='rgba(255,255,255,0.04)'; });
+    });
+    drop.addEventListener('drop', e=>{
+      const f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if(f) handleFile(f);
+    });
+
+    fileInput.addEventListener('change', e=>{
+      const f = e.target.files && e.target.files[0];
+      if(f) handleFile(f);
+    });
+
+    document.querySelector('label[for="fileInput"]').addEventListener('click', ()=> fileInput.click());
+
+    resetViewer();
+  </script>
+</body>
+</html>

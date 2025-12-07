@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portafolio de Proyectos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInDown 1s ease;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            background: linear-gradient(45deg, #00f2ff, #7b2ff7, #ff00e5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(123, 47, 247, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #8b92b8;
+            letter-spacing: 2px;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .project-card {
+            background: rgba(26, 31, 58, 0.6);
+            border: 2px solid rgba(123, 47, 247, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 1s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(123, 47, 247, 0.8);
+            box-shadow: 0 10px 40px rgba(123, 47, 247, 0.4);
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(123, 47, 247, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .project-card:hover::before {
+            opacity: 1;
+        }
+
+        .project-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .project-title {
+            font-size: 1.5em;
+            color: #00f2ff;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .project-description {
+            color: #b8bfd8;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tech-tag {
+            background: rgba(123, 47, 247, 0.2);
+            border: 1px solid rgba(123, 47, 247, 0.4);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: #b8bfd8;
+        }
+
+        .launch-btn {
+            background: linear-gradient(45deg, #7b2ff7, #ff00e5);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .launch-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(123, 47, 247, 0.6);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5em;
+            }
+            
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <header>
+            <h1>PORTAFOLIO DE PROYECTOS</h1>
+            <p class="subtitle">Jesus Alberto Tovar Ramirez</p>
+        </header>
+
+        <div class="projects-grid">
+            <div class="project-card">
+                <div class="project-icon">🗄️</div>
+                <h2 class="project-title">Base de datos</h2>
+                <p class="project-description">Implementación de base de datos utilizando PHPMyAdmin para gestion eficiente de informacion.</p>
+                <div class="tech-tags">
+                    <span class="tech-tag">MySQL</span>
+                    <span class="tech-tag">PHPMyAdmin</span>
+                    <span class="tech-tag">SQL</span>
+                </div>
+                <a href="baasodedatos.html" class="launch-btn">Ver cagada</a>
+            </div>
+
+            <div class="project-card">
+                <div class="project-icon">📁</div>
+                <h2 class="project-title">Gestor de Documentos</h2>
+                <p class="project-description">Esta madre sirve pa ver archivos Word y Excel.</p>
+                <div class="tech-tags">
+                    <span class="tech-tag">JavaScript</span>
+                    <span class="tech-tag">File API</span>
+                    <span class="tech-tag">Office Docs</span>
+                </div>
+                <a href="archivosss.html" class="launch-btn">Ver cagada</a>
+            </div>
+
+            <div class="project-card">
+                <div class="project-icon">🎵</div>
+                <h2 class="project-title">Reproductor Multimedia</h2>
+                <p class="project-description">Interfaz de reproduccion de audio, osea nomas pa reproducir musica.</p>
+                <div class="tech-tags">
+                    <span class="tech-tag">HTML5 Audio</span>
+                    <span class="tech-tag">CSS3</span>
+                    <span class="tech-tag">JavaScript</span>
+                </div>
+                <a href="ReproductorMusica.html" class="launch-btn">Ver cagada</a>
+            </div>
+
+            <div class="project-card">
+                <div class="project-icon">👤</div>
+                <h2 class="project-title">Tarjeta de Presentación Digital</h2>
+                <p class="project-description">Diseño de perfil profesional interactivo con informacion de contacto y presentación mia.</p>
+                <div class="tech-tags">
+                    <span class="tech-tag">HTML5</span>
+                    <span class="tech-tag">CSS3</span>
+                    <span class="tech-tag">Responsive</span>
+                </div>
+                <a href="tarjetita.html" class="launch-btn">Ver cagada</a>
+            </div>
+
+            <div class="project-card">
+                <div class="project-icon">⚖️</div>
+                <h2 class="project-title">Calculadora de IMC</h2>
+                <p class="project-description">Esto checa tu indice de masa corporal con imagenes pa ver.</p>
+                <div class="tech-tags">
+                    <span class="tech-tag">JavaScript</span>
+                    <span class="tech-tag">Algoritmos</span>
+                    <span class="tech-tag">UI/UX</span>
+                </div>
+                <a href="gordos.html" class="launch-btn">Ver cagada</a>
+            </div>
+
+            <div class="project-card">
+                <div class="project-icon">🎮</div>
+                <h2 class="project-title">Juegito</h2>
+                <p class="project-description">Un juegito que vimos en clase y que pedia ponerlo pa dos.</p>
+                <div class="tech-tags">
+                    <span class="tech-tag">Game Logic</span>
+                    <span class="tech-tag">JavaScript</span>
+                    <span class="tech-tag">Canvas</span>
+                </div>
+                <a href="game.html" class="launch-btn">Ver cagada</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generar estrellas en el fondo
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 100; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        // Animación de entrada de las tarjetas
+        const cards = document.querySelectorAll('.project-card');
+        cards.forEach((card, index) => {
+            card.style.animationDelay = (index * 0.1) + 's';
+        });
+    </script>
+</body>
+</html>
